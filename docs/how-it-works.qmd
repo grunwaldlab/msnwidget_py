@@ -1,0 +1,73 @@
+---
+title: "How it works"
+---
+
+## Python prepares inputs; JavaScript builds the network
+
+`msn_widget()` normalizes the inputs you pass and serializes them into a
+document containing the pinned `msnwidget` UMD bundle and stylesheet. The
+JavaScript widget parses input data, constructs the selected network, and
+renders an interactive browser UI. This Python package does not duplicate
+the network algorithms.
+
+The wrapper returns an HTML display object. In a notebook it uses an isolated
+iframe; `to_html()`, `save()`, and `show()` produce a full standalone page.
+That page includes the JavaScript and CSS, so it remains usable after the
+Python kernel exits and does not request runtime assets from a CDN.
+
+## Initialization and errors
+
+The upstream JavaScript API returns a `ready` promise. The Python-generated
+HTML waits for that initialization to finish and displays an error message
+when the promise rejects. A dataset can still fail upstream validation; a
+returned Python object does not mean that browser-side parsing succeeded.
+
+The current upstream build is a self-contained synchronous browser
+distribution. It makes no worker or CDN request and has no separate
+`offline` option. Its computational limits and browser support are owned by
+the [upstream project](https://github.com/grunwaldlab/msnwidget).
+
+## Data behavior
+
+Python accepts uncompressed FASTA and VCF content/files, matrix mappings or
+JSON, and metadata records, pandas DataFrames, or CSV/TSV. It serializes
+metadata IDs as strings. Metadata must include an `id`/`sample_id` column, a
+named DataFrame index, or an explicit `metadata_id_column`.
+
+Use the upstream documentation for authoritative input and scientific
+conventions:
+
+- [FASTA, VCF, and matrix inputs](https://github.com/grunwaldlab/msnwidget/blob/main/msnwidget/README.md#input-and-scientific-conventions)
+- [Metadata and dataset descriptors](https://github.com/grunwaldlab/msnwidget/blob/main/msnwidget/README.md#embedding)
+- [Interactive controls and exports](https://github.com/grunwaldlab/msnwidget/blob/main/msnwidget/README.md#interactions)
+
+The Python API's `datasets` argument represents separately selectable
+datasets. It does not expose upstream's composite multi-source mode yet.
+
+## Interaction does not synchronize back to Python
+
+Coloring, grouping, dataset selection, network changes, and exports happen
+inside the browser. `msnwidget-py` does not keep a live Python-side graph
+object in sync with those controls. Use the JavaScript API directly if an
+application needs to inspect current browser state programmatically.
+
+## Asset provenance and licenses
+
+The Python distribution vendors one tested UMD build, its CSS, upstream build
+manifest, upstream license, and generated third-party notices. The pinned
+version and source commit are available as
+`MSNWIDGET_JS_VERSION` and `MSNWIDGET_JS_REVISION`; hashes are recorded in
+`src/msnwidget_py/_static/upstream-build-info.json`.
+
+The website uses the same pinned JavaScript and stylesheet as local site
+assets so multiple examples do not each duplicate the 1.3 MB bundle. Widget
+HTML saved from Python remains self-contained. See the repository's MIT
+`LICENSE` and `THIRD_PARTY_LICENSES.md`.
+
+## Security and browser restrictions
+
+Input data is JSON-serialized with script-delimiter escaping and is rendered
+inside an isolated iframe for notebook display. Browser security policies can
+restrict inline scripts, HTML iframes, or downloads; test the target notebook
+front-end when using a strict Content Security Policy. The wrapper does not
+weaken the host page's security policy.

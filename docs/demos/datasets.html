@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Multiple synthetic datasets</title>
+    <link rel="stylesheet" href="../assets/msnwidget.css">
+    <style>
+      html, body, #host { width: 100%; height: 100%; margin: 0; }
+      #host { box-sizing: border-box; padding: 6px; }
+      #error { color: #842029; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="host"></div>
+    <p id="error" role="alert" hidden></p>
+    <script src="../assets/msnwidget.umd.min.js"></script>
+    <script>
+      (() => {
+        const widget = window.msnwidget.msnWidget("#host", [
+          {
+            name: "Aligned sequences",
+            fasta: ">a\nACGT\n>b\nACGA\n>c\nTCGA",
+            metadata: [
+              { id: "a", population: "North" },
+              { id: "b", population: "North" },
+              { id: "c", population: "South" },
+            ],
+          },
+          {
+            name: "Precomputed matrix",
+            distanceMatrix: {
+              ids: ["x", "y", "z"],
+              matrix: [[0, 1, 3], [1, 0, 2], [3, 2, 0]],
+              type: "distance",
+              unit: "SNPs",
+            },
+          },
+        ], { colorBy: "population" });
+        widget.ready.catch((error) => {
+          const notice = document.querySelector("#error");
+          notice.textContent = error.message;
+          notice.hidden = false;
+        });
+      })();
+    </script>
+  </body>
+</html>

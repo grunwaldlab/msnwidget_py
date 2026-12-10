@@ -1,0 +1,81 @@
+---
+title: "msnwidget-py"
+subtitle: "Interactive genomic minimum spanning networks from Python"
+---
+
+::: {.hero-grid}
+
+::: {.hero-text}
+
+`msnwidget-py` prepares genomic inputs in Python and displays the interactive
+[`msnwidget`](https://github.com/grunwaldlab/msnwidget) minimum spanning
+network explorer. It supports aligned FASTA, VCF, distance matrices, and
+sample metadata.
+
+The network is rendered in the browser. The generated widget embeds its
+JavaScript and CSS, so a saved HTML page works without a Python kernel or
+external asset requests.
+
+**Install from GitHub** (this project is not published to PyPI):
+
+```bash
+python -m pip install "git+https://github.com/grunwaldlab/msnwidget_py.git"
+```
+
+:::
+
+::: {.hero-widget}
+
+<iframe class="widget-frame" title="Interactive synthetic FASTA network"
+src="demos/fasta.html"></iframe>
+
+:::
+
+:::
+
+## Quick start
+
+```python
+from msnwidget_py import msn_widget
+
+msn_widget(
+    fasta=">sample_a\nACGTACGT\n>sample_b\nACGTTCGT\n>sample_c\nTCGTTCGA",
+    metadata=[
+        {"id": "sample_a", "population": "North"},
+        {"id": "sample_b", "population": "North"},
+        {"id": "sample_c", "population": "South"},
+    ],
+    options={"colorBy": "population"},
+)
+```
+
+In Jupyter, the returned object renders as an isolated widget. From a regular
+Python session, the default is to open a temporary HTML page. Use
+`open_browser=False` to suppress that behavior.
+
+## What you can do
+
+- **Use common genomic inputs:** uncompressed FASTA and VCF, or a precomputed
+  distance matrix.
+- **Attach metadata:** pass row dictionaries, a pandas DataFrame, or CSV/TSV
+  data to color and filter samples.
+- **Switch datasets:** populate the widget's dataset selector with multiple
+  independent inputs.
+- **Save and share:** create a standalone HTML file with
+  `widget.save("network.html")`.
+
+Continue to the [getting started guide](getting-started.qmd), explore the
+[examples](examples.qmd), or browse the [Python API reference](reference/index.qmd).
+The [JavaScript project](https://github.com/grunwaldlab/msnwidget) documents
+network controls and scientific input conventions.
+
+## Related projects
+
+- [`msnwidget`](https://github.com/grunwaldlab/msnwidget): JavaScript
+  visualization and network implementation.
+
+## License
+
+The Python wrapper and authored widget are available under the MIT License.
+Bundled third-party notices are included in the repository and Python
+distribution.

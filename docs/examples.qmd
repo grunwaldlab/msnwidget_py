@@ -1,0 +1,81 @@
+---
+title: "Examples"
+---
+
+These interactive examples use small synthetic datasets. The live pages load
+the same pinned local JavaScript and CSS shipped in the Python package; they
+do not make CDN requests.
+
+## FASTA with metadata {#fasta-with-metadata}
+
+Color samples by population and explore the network controls.
+
+<iframe class="example-frame" title="FASTA network with metadata"
+src="demos/fasta.html"></iframe>
+
+```python
+from msnwidget_py import example_data, msn_widget
+
+widget = msn_widget(
+    fasta=example_data("fasta"),
+    metadata=example_data("metadata"),
+    options={"colorBy": "population"},
+    open_browser=False,
+)
+```
+
+## VCF
+
+The tiny VCF example has four synthetic samples and two variant records.
+
+<iframe class="example-frame" title="Synthetic VCF network"
+src="demos/vcf.html"></iframe>
+
+```python
+widget = msn_widget(
+    vcf=example_data("vcf"),
+    metadata=example_data("metadata"),
+    options={"colorBy": "population"},
+    open_browser=False,
+)
+```
+
+## Distance matrix
+
+This example uses an explicitly typed SNP-difference matrix.
+
+<iframe class="example-frame" title="Synthetic distance matrix network"
+src="demos/matrix.html"></iframe>
+
+```python
+widget = msn_widget(
+    distance_matrix=example_data("matrix"),
+    metadata=example_data("metadata"),
+    options={"colorBy": "population"},
+    open_browser=False,
+)
+```
+
+## Multiple selectable datasets
+
+The Data panel lets you switch between a FASTA alignment and a precomputed
+matrix. Each input remains a separate dataset.
+
+<iframe class="example-frame" title="Multiple selectable synthetic datasets"
+src="demos/datasets.html"></iframe>
+
+```python
+widget = msn_widget(
+    datasets=[
+        {"name": "Alignment", "fasta": example_data("fasta")},
+        {"name": "Matrix", "distance_matrix": example_data("matrix")},
+    ],
+    open_browser=False,
+)
+```
+
+## Reproducibility
+
+All examples are synthetic and distributed in `msnwidget-py`. Their small
+size makes them suitable for teaching and automated browser tests; they are
+not intended to benchmark large surveillance datasets.

@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Hatch
+        run: python -m pip install hatch
+      - name: Lint
+        run: hatch run lint
+      - name: Unit tests
+        run: hatch run test-unit
+      - name: Build wheel and source distribution
+        run: hatch run build
+      - name: Verify installed distributions and bundled assets
+        if: matrix.python-version == '3.12'
+        run: hatch run check-distributions
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Hatch and Chromium
+        run: |
+          python -m pip install hatch
+          hatch run playwright install --with-deps chromium
+      - name: Browser integration tests
+        run: hatch run test-browser

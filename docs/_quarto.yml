@@ -1,0 +1,70 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "reference/*.qmd"
+  resources:
+    - assets/msnwidget.umd.min.js
+    - assets/msnwidget.css
+    - assets/THIRD_PARTY_LICENSES.md
+    - assets/MSNWIDGET_LICENSE.md
+    - demos/*.html
+
+website:
+  title: "msnwidget-py"
+  description: "Interactive genomic minimum spanning networks from Python"
+  site-url: "https://grunwaldlab.github.io/msnwidget_py/"
+  repo-url: "https://github.com/grunwaldlab/msnwidget_py"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: getting-started.qmd
+        text: Getting started
+      - href: examples.qmd
+        text: Examples
+      - href: how-it-works.qmd
+        text: How it works
+      - href: reference/index.qmd
+        text: API reference
+    right:
+      - icon: github
+        href: "https://github.com/grunwaldlab/msnwidget_py"
+  sidebar:
+    - title: Guide
+      contents:
+        - getting-started.qmd
+        - examples.qmd
+        - how-it-works.qmd
+    - title: API reference
+      contents:
+        - reference/index.qmd
+        - section: Core API
+          contents:
+            - reference/msn_widget.qmd
+            - reference/MsnWidget.qmd
+            - reference/example_data.qmd
+
+quartodoc:
+  style: pkgdown
+  dir: reference
+  package: msnwidget_py
+  title: API reference
+  sidebar: reference/_sidebar.yml
+  parser: google
+  sections:
+    - title: Core API
+      desc: Python input, display, and example-data functions
+      contents:
+        - msn_widget
+        - MsnWidget
+        - example_data
+
+format:
+  html:
+    theme: default
+    css: styles.css
+    toc: true
+    code-copy: true
+    code-overflow: wrap

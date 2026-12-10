@@ -1,0 +1,211 @@
+---
+title: "Getting started"
+---
+
+This guide covers installing `msnwidget-py`, preparing common data inputs, and
+displaying or saving an interactive minimum spanning network.
+
+## Install
+
+The package is not on PyPI. Install the current version from GitHub:
+
+```bash
+python -m pip install "git+https://github.com/grunwaldlab/msnwidget_py.git"
+```
+
+Or clone the repository and install it locally:
+
+```bash
+git clone https://github.com/grunwaldlab/msnwidget_py.git
+cd msnwidget_py
+python -m pip install .
+```
+
+## Create a widget
+
+Pass one input type to `msn_widget()`. Leaving out input data creates an empty
+widget with browser upload controls.
+
+### Aligned FASTA
+
+```python
+from msnwidget_py import msn_widget
+
+fasta = """>sample_a
+ACGTACGT
+>sample_b
+ACGTTCGT
+>sample_c
+TCGTTCGA
+"""
+widget = msn_widget(fasta=fasta, open_browser=False)
+```
+
+FASTA/VCF strings are treated as raw content. Use a `pathlib.Path` object to
+read a file:
+
+```python
+from pathlib import Path
+from msnwidget_py import msn_widget
+
+widget = msn_widget(fasta=Path("aligned.fasta"), open_browser=False)
+```
+
+Python-side compressed inputs are not supported in this initial version. The
+interactive browser upload control accepts the formats described in the
+[JavaScript documentation](https://github.com/grunwaldlab/msnwidget/blob/main/msnwidget/README.md).
+
+### VCF
+
+```python
+vcf = """##fileformat=VCFv4.2
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tsample_a\tsample_b
+chromosome\t1\t.\tA\tT\t.\tPASS\t.\tGT\t0/0\t0/1
+"""
+widget = msn_widget(vcf=vcf, open_browser=False)
+```
+
+The upstream widget defines validation and genotype comparison behavior.
+Review its current [VCF conventions](https://github.com/grunwaldlab/msnwidget/blob/main/msnwidget/README.md#input-and-scientific-conventions)
+before interpreting distances.
+
+### Distance matrix
+
+Pass an object, JSON text, or a `Path` to JSON. Explicit `type`, `title`, and
+`unit` fields are recommended:
+
+```python
+matrix = {
+    "ids": ["sample_a", "sample_b", "sample_c"],
+    "matrix": [
+        [0, 3, 5],
+        [3, 0, 2],
+        [5, 2, 0],
+    ],
+    "type": "distance",
+    "title": "SNP differences",
+    "unit": "SNPs",
+}
+widget = msn_widget(distance_matrix=matrix, open_browser=False)
+```
+
+Do not pass more than one of `fasta`, `vcf`, and `distance_matrix` to a
+single-widget call.
+
+## Add sample metadata
+
+Metadata rows must contain `id` or `sample_id`, or specify the key with
+`metadata_id_column`. A DataFrame with a named index can use that index for
+sample IDs.
+
+```python
+import pandas as pd
+from msnwidget_py import msn_widget
+
+metadata = pd.DataFrame(
+    {"population": ["North", "North", "South"], "year": [2022, 2023, 2024]},
+    index=pd.Index(["sample_a", "sample_b", "sample_c"], name="sample_id"),
+)
+widget = msn_widget(
+    fasta=">sample_a\nACGT\n>sample_b\nACGA\n>sample_c\nTCGA",
+    metadata=metadata,
+    options={"colorBy": "population"},
+    open_browser=False,
+)
+```
+
+List-of-dictionaries, CSV/TSV text and CSV/TSV file paths are also accepted.
+When a table uses a different ID field name:
+
+```python
+metadata_csv = """isolate,population
+sample_a,North
+sample_b,South
+"""
+widget = msn_widget(
+    fasta=">sample_a\nACGT\n>sample_b\nACGA",
+    metadata=metadata_csv,
+    metadata_id_column="isolate",
+    options={"colorBy": "population"},
+    open_browser=False,
+)
+```
+
+At least one metadata ID should match a sample in the dataset. Upstream
+metadata behavior, including unmatched records and missing values, is
+described in the [JavaScript guide](https://github.com/grunwaldlab/msnwidget/blob/main/msnwidget/README.md).
+
+## Multiple selectable datasets
+
+Supply `datasets` as a list of independent descriptors. Each descriptor has
+one input format and may include its own metadata:
+
+```python
+widget = msn_widget(
+    datasets=[
+        {
+            "name": "Alignment",
+            "fasta": ">a\nACGT\n>b\nACGA",
+            "metadata": [{"id": "a", "group": "North"}],
+        },
+        {
+            "name": "Precomputed distances",
+            "distance_matrix": {
+                "ids": ["x", "y"],
+                "matrix": [[0, 2], [2, 0]],
+                "type": "distance",
+                "unit": "SNPs",
+            },
+        },
+    ],
+    open_browser=False,
+)
+```
+
+The selector switches between datasets; it is not the same as the upstream
+composite-dataset feature, which combines several sources into one network.
+The composite feature is not exposed by this Python API yet.
+
+## Options, dimensions, and display
+
+`options` is forwarded to the JavaScript widget without translating option
+names. For example:
+
+```python
+widget = msn_widget(
+    fasta=">a\nACGT\n>b\nACGA",
+    height="650px",
+    options={
+        "colorBy": "population",
+        "algorithm": "prim",
+        "metric": "bitwise",
+        "includeTies": False,
+    },
+    open_browser=False,
+)
+```
+
+Supported `options` depend on the upstream version. See the upstream
+[embedding reference](https://github.com/grunwaldlab/msnwidget/blob/main/msnwidget/README.md#embedding).
+The Python wrapper does not implement a separate network algorithm.
+
+In Jupyter, a returned widget is displayed when it is the last cell
+expression. In plain Python, `open_browser` defaults to `True`; set it to
+`False` for scripts, tests, and documentation rendering.
+
+```python
+widget.save("network.html")  # Full page with local assets embedded.
+html_document = widget.to_html()
+widget.show()  # Save a temporary HTML page and open it.
+```
+
+The saved file is self-contained and works without a running Python kernel,
+internet access, or separately hosted JavaScript/CSS files. Browser
+interactions do not synchronize state back into Python.
+
+## Examples
+
+Try the live [FASTA and metadata](examples.qmd#fasta-with-metadata),
+[VCF](examples.qmd#vcf), and [distance matrix](examples.qmd#distance-matrix)
+demos. They use tiny synthetic data.

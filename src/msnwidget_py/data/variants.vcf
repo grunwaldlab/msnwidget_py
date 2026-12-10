@@ -1,0 +1,5 @@
+##fileformat=VCFv4.2
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	sample_a	sample_b	sample_c	sample_d
+chromosome	1	.	A	T	.	PASS	.	GT	0/0	0/1	1/1	0/0
+chromosome	2	.	C	G	.	PASS	.	GT	0/0	0/0	0/1	1/1

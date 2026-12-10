@@ -1,0 +1,11 @@
+# API reference {.doc .doc-index}
+
+## Core API
+
+Python input, display, and example-data functions
+
+| | |
+| --- | --- |
+| [msn_widget](msn_widget.qmd#msnwidget_py.msn_widget) | Create an interactive minimum spanning network widget. |
+| [MsnWidget](MsnWidget.qmd#msnwidget_py.MsnWidget) | A self-contained interactive minimum spanning network display. |
+| [example_data](example_data.qmd#msnwidget_py.example_data) | Return a packaged synthetic example file. |

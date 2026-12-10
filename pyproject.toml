@@ -1,0 +1,148 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "msnwidget-py"
+version = "0.1.0"
+description = "Interactive minimum spanning network visualizations from Python and Jupyter"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
+requires-python = ">=3.10"
+authors = [{ name = "Grunwald Lab" }]
+keywords = [
+    "genomics",
+    "minimum spanning network",
+    "microbiology",
+    "pathogen surveillance",
+    "visualization",
+    "jupyter",
+    "bioinformatics",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Framework :: Jupyter",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = ["pandas>=1.5"]
+
+[project.urls]
+Homepage = "https://grunwaldlab.github.io/msnwidget_py/"
+Documentation = "https://grunwaldlab.github.io/msnwidget_py/"
+Repository = "https://github.com/grunwaldlab/msnwidget_py"
+Issues = "https://github.com/grunwaldlab/msnwidget_py/issues"
+Changelog = "https://github.com/grunwaldlab/msnwidget_py/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/msnwidget_py/__init__.py"
+
+[tool.hatch.envs.default]
+dependencies = [
+    "hatchling>=1.26",
+    "pytest>=8.0",
+    "pytest-playwright>=0.5",
+    "playwright>=1.45",
+    "ruff>=0.8",
+    "build>=1.2",
+]
+
+[tool.hatch.envs.default.scripts]
+test = "pytest {args:tests}"
+test-unit = "pytest -m 'not browser' {args:tests}"
+test-browser = "pytest -m browser {args:tests}"
+test-docs = "pytest -m docs_site tests/test_docs_site.py"
+lint = "ruff check src tests scripts"
+format = "ruff format src tests scripts"
+all = ["lint", "test"]
+fix = ["ruff check --fix src tests scripts", "ruff format src tests scripts"]
+build = "python -m build"
+update-js = "python scripts/update_js_assets.py {args}"
+check-assets = "python scripts/update_js_assets.py --check"
+check-distributions = "python scripts/check_distributions.py"
+
+[tool.hatch.envs.docs]
+dependencies = [
+    "quartodoc>=0.7",
+    "jupyter>=1.0",
+]
+
+[tool.hatch.envs.docs.scripts]
+api = "cd docs && quartodoc build"
+render = "quarto render docs"
+build = [
+    "python scripts/update_js_assets.py --check",
+    "cd docs && quartodoc build",
+    "quarto render docs",
+]
+serve = [
+    "cd docs && quartodoc build",
+    "quarto preview docs",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/msnwidget_py"]
+include = [
+    "src/msnwidget_py/_static/*.js",
+    "src/msnwidget_py/_static/*.css",
+    "src/msnwidget_py/_static/*.json",
+    "src/msnwidget_py/_static/*.md",
+    "src/msnwidget_py/data/*",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/scripts",
+    "/tests",
+    "/docs",
+    "/pyproject.toml",
+    "/README.md",
+    "/LICENSE",
+    "/THIRD_PARTY_LICENSES.md",
+    "/CHANGELOG.md",
+    "/CONTRIBUTING.md",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+indent-width = 4
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "TID", "Q", "FURB", "PERF", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["msnwidget_py"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = ["-v", "--tb=short", "--strict-markers"]
+markers = [
+    "browser: tests that launch Chromium with Playwright",
+    "docs_site: tests that require the rendered Quarto website",
+    "slow: tests that take longer than a unit test",
+]

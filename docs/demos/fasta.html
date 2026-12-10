@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Synthetic FASTA MSN</title>
+    <link rel="stylesheet" href="../assets/msnwidget.css">
+    <style>
+      html, body, #host { width: 100%; height: 100%; margin: 0; }
+      #host { box-sizing: border-box; padding: 6px; }
+      #error { color: #842029; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="host"></div>
+    <p id="error" role="alert" hidden></p>
+    <script src="../assets/msnwidget.umd.min.js"></script>
+    <script>
+      (() => {
+        const widget = window.msnwidget.msnWidget("#host", {
+          name: "Synthetic aligned sequences",
+          fasta: ">sample_a\nACGTACGT\n>sample_b\nACGTTCGT\n>sample_c\nTCGTTCGA\n>sample_d\nTCGTACGA",
+          metadata: [
+            { id: "sample_a", population: "North", year: 2022 },
+            { id: "sample_b", population: "North", year: 2023 },
+            { id: "sample_c", population: "South", year: 2023 },
+            { id: "sample_d", population: "South", year: 2024 },
+          ],
+        }, { colorBy: "population" });
+        widget.ready.catch((error) => {
+          const notice = document.querySelector("#error");
+          notice.textContent = error.message;
+          notice.hidden = false;
+        });
+      })();
+    </script>
+  </body>
+</html>
