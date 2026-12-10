@@ -123,6 +123,8 @@ def test_published_demo_shows_fetch_error(page, site_url):
 
 def test_published_vcf_download_retains_original_bytes(page, site_url):
     """The site offers the unchanged VCF under its familiar gzip filename."""
+    if not (SITE / "examples.html").is_file():
+        pytest.skip("Build the Quarto site before running docs-site tests.")
     page.goto(f"{site_url}examples.html")
     link = page.get_by_role("link", name="VCF (.vcf.gz)")
     assert link.get_attribute("download") == "prubi_gbs.vcf.gz"

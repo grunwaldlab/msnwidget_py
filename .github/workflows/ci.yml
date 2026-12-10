@@ -29,6 +29,9 @@ jobs:
         run: hatch run test-unit
       - name: Build wheel and source distribution
         run: hatch run build
+      - name: Install Chromium for distribution smoke tests
+        if: matrix.python-version == '3.12'
+        run: hatch run playwright install --with-deps chromium
       - name: Verify installed distributions and bundled assets
         if: matrix.python-version == '3.12'
         run: hatch run check-distributions
