@@ -2,9 +2,70 @@
 title: "Examples"
 ---
 
-These interactive examples use small synthetic datasets. The live pages load
-the same pinned local JavaScript and CSS shipped in the Python package; they
-do not make CDN requests.
+The published *Phytophthora rubi* dataset below is the main interactive
+example. The remaining examples use small synthetic datasets. Live pages load
+the same pinned local JavaScript and CSS shipped in the Python package; they do
+not make CDN requests.
+
+## Published *P. rubi* GBS dataset {#published-prubi-gbs-dataset}
+
+This example uses the 94-isolate, 615-variant GBS dataset from Tabima et al.
+(2018). Metadata IDs in `AccessID` match the VCF sample names; `State` records
+CA, OR, or WA. The widget colors by state and starts with a count-mode
+clustering cutoff of 10 differing genotype calls.
+
+<iframe class="example-frame" title="Interactive Phytophthora rubi GBS network"
+src="demos/prubi.html"></iframe>
+
+Download the original
+[VCF (`.vcf.gz`)](data/prubi_gbs.vcf.gz.bin){download="prubi_gbs.vcf.gz"} and
+[metadata TSV](data/population_data.gbs.txt). The VCF is served byte-for-byte
+unchanged with a `.bin` transport filename so static hosts do not automatically
+decompress its concatenated gzip members.
+
+```python
+import gzip
+from pathlib import Path
+
+from msnwidget_py import msn_widget
+
+with gzip.open("prubi_gbs.vcf.gz", "rt", encoding="utf-8") as source:
+    vcf_text = source.read()
+
+widget = msn_widget(
+    vcf=vcf_text,
+    metadata=Path("population_data.gbs.txt"),
+    metadata_id_column="AccessID",
+    options={
+        "colorBy": "State",
+        "distanceCutoff": 10,
+        "measure": {
+            "mode": "count",
+            "title": "Different genotype calls",
+            "unit": "genotype calls",
+        },
+    },
+    open_browser=False,
+)
+```
+
+The Python wrapper accepts uncompressed UTF-8 VCF text or a path to an
+uncompressed VCF; `gzip.open(..., "rt")` reads both gzip members before passing
+the text to `msn_widget`. Browser upload supports compressed files, but that
+does not change the Python input API. These documentation files are separate
+from the small synthetic fixtures returned by `example_data()`.
+
+Distances count differing unordered genotype calls at jointly called sites;
+they are not mutation counts or allele-dosage distances. This demo loads all
+615 input variants, including seven non-biallelic sites. It is not a
+reproduction of the lab tutorial's filtered `poppr::bitwise.dist` network or
+its tie policy.
+
+**Citation:** Tabima, J. F., Coffey, M. D., Zasada, I. A., & Grünwald, N. J.
+(2018). *Genome-wide population analyses of Phytophthora rubi reveal three
+clonal lineages and widespread fungicide resistance*. Molecular Plant-Microbe
+Interactions. [doi:10.1094/MPMI-10-17-0258-R](https://doi.org/10.1094/MPMI-10-17-0258-R).
+See also the [GBS analysis tutorial](https://grunwaldlab.github.io/Population_Genetics_in_R/gbs_analysis.html).
 
 ## FASTA with metadata {#fasta-with-metadata}
 
@@ -76,6 +137,6 @@ widget = msn_widget(
 
 ## Reproducibility
 
-All examples are synthetic and distributed in `msnwidget-py`. Their small
-size makes them suitable for teaching and automated browser tests; they are
-not intended to benchmark large surveillance datasets.
+Synthetic examples are distributed in `msnwidget-py`. Their small size makes
+them suitable for teaching and automated browser tests; they are not intended
+to benchmark large surveillance datasets.

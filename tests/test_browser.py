@@ -36,6 +36,7 @@ def test_saved_fasta_renders_and_applies_metadata_css(page, tmp_path):
     page.locator(".msnw-node").first.wait_for()
     assert page.locator(".msnw-node").count() >= 4
     assert page.locator('[data-control="color"]').input_value() == "population"
+    assert page.locator('[data-control="zoom"]').get_attribute("min") == "0.05"
     style = page.locator(".msnw").evaluate(
         "element => ({display: getComputedStyle(element).display, border: getComputedStyle(element).borderTopWidth})"
     )

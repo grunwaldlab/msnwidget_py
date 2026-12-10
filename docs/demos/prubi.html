@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>P. rubi GBS network demo</title>
+    <link rel="stylesheet" href="../assets/msnwidget.css">
+    <style>
+      html, body, #network { width: 100%; height: 100%; margin: 0; }
+      body { height: 100vh; height: 100dvh; overflow: hidden; }
+      #network { box-sizing: border-box; padding: 8px; }
+      #status {
+        position: fixed;
+        z-index: 10;
+        inset: 8px auto auto 8px;
+        max-width: min(42rem, calc(100vw - 32px));
+        padding: 6px 10px;
+        border-radius: 4px;
+        background: #fff;
+        color: #842029;
+        font: 14px/1.4 sans-serif;
+      }
+      #status:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="network"></div>
+    <div id="status" role="status" aria-live="polite">Loading *P. rubi* data…</div>
+    <script src="../assets/msnwidget.umd.min.js"></script>
+    <script>
+      (() => {
+        const status = document.querySelector("#status");
+        let widget;
+
+        async function init() {
+          try {
+            const [vcfResponse, metadataResponse] = await Promise.all([
+              fetch("../data/prubi_gbs.vcf.gz.bin"),
+              fetch("../data/population_data.gbs.txt"),
+            ]);
+            if (!vcfResponse.ok) {
+              throw new Error(`Could not load VCF: ${vcfResponse.status} ${vcfResponse.statusText}`);
+            }
+            if (!metadataResponse.ok) {
+              throw new Error(`Could not load metadata: ${metadataResponse.status} ${metadataResponse.statusText}`);
+            }
+
+            widget = window.msnwidget.msnWidget("#network", {
+              name: "Tabima et al. 2018 — Phytophthora rubi GBS",
+              compressedVcf: new Uint8Array(await vcfResponse.arrayBuffer()),
+              compressedFormat: "vcf.gz",
+              metadata: await metadataResponse.text(),
+              metadataIdColumn: "AccessID",
+            }, {
+              colorBy: "State",
+              distanceCutoff: 10,
+              measure: {
+                mode: "count",
+                title: "Different genotype calls",
+                unit: "genotype calls",
+              },
+            });
+            window.prubiDemoWidget = widget;
+            await widget.ready;
+            status.textContent = "";
+          } catch (error) {
+            status.setAttribute("role", "alert");
+            status.textContent = `The example could not load: ${error.message}`;
+            console.error(error);
+          }
+        }
+
+        window.addEventListener("pagehide", () => widget?.destroy(), { once: true });
+        init();
+      })();
+    </script>
+  </body>
+</html>

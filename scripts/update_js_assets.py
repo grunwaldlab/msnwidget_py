@@ -124,7 +124,14 @@ def update_assets(source: Path) -> None:
     expected = _expected_assets(manifest)
     upstream_license = source / "LICENSE"
     if not upstream_license.is_file():
-        raise ValueError(f"Upstream LICENSE file is missing: {upstream_license}")
+        # The upstream repository currently omits LICENSE; retain its already
+        # vendored MIT notice rather than making an unverified replacement.
+        upstream_license = STATIC_DIR / "MSNWIDGET_LICENSE.md"
+    if not upstream_license.is_file():
+        raise ValueError(
+            f"Upstream LICENSE file and existing vendored license are missing: "
+            f"{source / 'LICENSE'}"
+        )
     if "MIT License" not in upstream_license.read_text(encoding="utf-8"):
         raise ValueError("Expected the upstream LICENSE file to identify MIT.")
 

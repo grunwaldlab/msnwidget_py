@@ -1,6 +1,6 @@
 """Interactive minimum spanning networks from Python and Jupyter."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from msnwidget_py._static import get_build_info
 

@@ -26,12 +26,16 @@ python -m pip install "git+https://github.com/grunwaldlab/msnwidget_py.git"
 
 ::: {.hero-widget}
 
-<iframe class="widget-frame" title="Interactive synthetic FASTA network"
-src="demos/fasta.html"></iframe>
+<iframe class="widget-frame" title="Interactive Phytophthora rubi GBS network"
+src="demos/prubi.html"></iframe>
 
 :::
 
 :::
+
+The homepage demo uses 94 *Phytophthora rubi* isolates and 615 variant sites,
+colored by state, with an initial cutoff of 10 genotype calls. See the
+[dataset, citation, and Python example](examples.qmd#published-prubi-gbs-dataset).
 
 ## Quick start
 

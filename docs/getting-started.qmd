@@ -54,6 +54,9 @@ widget = msn_widget(fasta=Path("aligned.fasta"), open_browser=False)
 Python-side compressed inputs are not supported in this initial version. The
 interactive browser upload control accepts the formats described in the
 [JavaScript documentation](https://github.com/grunwaldlab/msnwidget/blob/main/msnwidget/README.md).
+To use compressed VCF data from Python, read it as text first with
+`gzip.open(path, "rt", encoding="utf-8")`; see the
+[published *P. rubi* example](examples.qmd#published-prubi-gbs-dataset).
 
 ### VCF
 
@@ -92,6 +95,10 @@ widget = msn_widget(distance_matrix=matrix, open_browser=False)
 
 Do not pass more than one of `fasta`, `vcf`, and `distance_matrix` to a
 single-widget call.
+
+The manual zoom slider can zoom out to 0.05×. Set the initial clustering
+cutoff using `options={"distanceCutoff": value}`; the value uses the active
+distance measure's units.
 
 ## Add sample metadata
 

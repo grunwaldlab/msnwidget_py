@@ -10,6 +10,8 @@ project:
     - assets/THIRD_PARTY_LICENSES.md
     - assets/MSNWIDGET_LICENSE.md
     - demos/*.html
+    - data/prubi_gbs.vcf.gz.bin
+    - data/population_data.gbs.txt
 
 website:
   title: "msnwidget-py"

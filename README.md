@@ -27,6 +27,9 @@ python -m pip install .
 
 ## Quick start
 
+See the documentation site's [published *P. rubi* GBS example](https://grunwaldlab.github.io/msnwidget_py/examples.html#published-prubi-gbs-dataset)
+for the 94-isolate, 615-variant dataset and a Python example.
+
 ```python
 from msnwidget_py import msn_widget
 
@@ -80,8 +83,10 @@ msn_widget(
 ```
 
 FASTA/VCF strings are treated as data, while `pathlib.Path` objects mean file
-paths. Python-side compressed-file inputs are not currently supported; the
-browser widget can accept supported compressed uploads.
+paths. Python-side compressed-file inputs are not currently supported; read
+compressed VCF text with `gzip.open(..., "rt", encoding="utf-8")` first. The
+browser widget can accept supported compressed uploads. The manual zoom
+control's minimum is 0.05×.
 
 Metadata can be a list of dictionaries, a pandas DataFrame, CSV/TSV text, or
 a path to a CSV/TSV file. It needs an `id` or `sample_id` column unless
@@ -135,6 +140,8 @@ JavaScript spelling, such as `colorBy`, `includeTies`, `metric`,
 for supported options and scientific input conventions. Each dataset in the
 selector is independent; the JavaScript library's composite multi-source
 dataset feature is not exposed by this initial Python API.
+Use `options={"distanceCutoff": 10}` to set an initial cutoff in the active
+measure's units; this does not change the default for other widgets.
 
 Omit input arguments to create an empty widget with the browser's data-upload
 controls.
