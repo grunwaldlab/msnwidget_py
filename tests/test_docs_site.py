@@ -29,6 +29,13 @@ def test_quarto_home_and_local_live_demo(page):
     demo = page.frame_locator('iframe[title="Interactive synthetic FASTA network"]')
     demo.locator(".msnw-node").first.wait_for()
     assert demo.locator(".msnw-node").count() >= 4
+    frame_style = page.locator(
+        'iframe[title="Interactive synthetic FASTA network"]'
+    ).evaluate(
+        "element => ({border: getComputedStyle(element).borderTopWidth, "
+        "shadow: getComputedStyle(element).boxShadow})"
+    )
+    assert frame_style == {"border": "0px", "shadow": "none"}
     assert external_requests == []
 
 
@@ -52,6 +59,14 @@ def test_rendered_demos_load_site_assets(page, demo_name):
     page.goto(demo_file.as_uri())
     page.locator(".msnw-node").first.wait_for()
     assert page.locator(".msnw-node").count() >= 2
+    host_style = page.locator("#host").evaluate(
+        "element => getComputedStyle(element).padding"
+    )
+    widget_border = page.locator(".msnw").evaluate(
+        "element => getComputedStyle(element).borderTopWidth"
+    )
+    assert host_style == "0px"
+    assert widget_border == "2px"
     assert external_requests == []
 
 
